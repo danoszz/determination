@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What determines us? — time, projected</title>
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="projection.css">
+</head>
+<body>
+<canvas id="stack" aria-label="The last generations of the whole wall, stacked in 3D"></canvas>
+<p class="waiting" id="waiting">Waiting for the wall… open gallery.html in another window of this browser.</p>
+<aside class="label" aria-label="About this view">
+  <header class="titlebar"><h2><span>Time</span></h2></header>
+  <div class="content">
+    <p class="title">What determines us?</p>
+    <p>The whole wall's recent past, one layer per generation, the oldest at the bottom. What stands up as towers is life that found a stable form.</p>
+    <p class="stats" id="stats"></p>
+  </div>
+</aside>
+<script src="time3d.js"></script>
+<script src="projection.js"></script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+/* Gallery installation: fullscreen world + black-and-white windows after the classic Mac OS.
+   No web fonts are loaded; Geneva ships with macOS, others fall back to Tahoma/Verdana. */
+:root {
+  --ui: 1;   /* window scale; set with ?ui=2 or chosen automatically from the screen width */
+  --font: "Chicago", "ChicagoFLF", Geneva, "Charcoal", Tahoma, Verdana, sans-serif;
+  --dither: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2'%3E%3Crect width='1' height='1'/%3E%3Crect x='1' y='1' width='1' height='1'/%3E%3C/svg%3E");
+}
+html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+body {
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none;
+  font: 12px/1.35 var(--font); color: #000; -webkit-font-smoothing: none; font-smooth: never;
+}
+#world { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; touch-action: none; cursor: crosshair; }
+body.hide-cursor, body.hide-cursor * { cursor: none !important; }
+
+/* ---- windows ---- */
+.win {
+  position: fixed; left: 0; top: 0; z-index: 3; width: 248px; background: #fff;
+  border: 1px solid #000; box-shadow: 2px 2px 0 #000; font-size: 11px;
+  transform: scale(var(--ui)); transform-origin: top left; touch-action: none;
+}
+.win.label { width: 270px; }
+#win-time { width: 236px; }
+.win.home { width: 220px; }
+.home canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; border: 1px solid #000; margin-bottom: 8px; }
+.note.warn { border: 1px solid #000; padding: 4px 6px; }
+.win.collapsed .content { display: none; }
+.win.collapsed .titlebar { border-bottom: 0; }
+
+.titlebar {
+  display: flex; align-items: center; height: 19px; padding: 0 6px; border-bottom: 1px solid #000;
+  background: linear-gradient(#000 1px, transparent 1px) 0 4px / 100% 2px repeat-y content-box;
+  background-clip: content-box; cursor: grab; touch-action: none;
+}
+.win.dragging .titlebar { cursor: grabbing; }
+.titlebar h2 { flex: 1; margin: 0; text-align: center; font: bold 12px var(--font); line-height: 19px; pointer-events: none; }
+.titlebar h2 span { background: #fff; padding: 0 8px; }
+.box {
+  width: 13px; height: 13px; padding: 0; margin: 0; border: 1px solid #000; background: #fff; flex: none;
+  box-shadow: 0 0 0 2px #fff; cursor: pointer; position: relative;
+}
+.box.shade::after { content: ""; position: absolute; left: 1px; right: 1px; top: 4px; height: 3px; border-top: 1px solid #000; border-bottom: 1px solid #000; }
+.box:active { background: #000; }
+.box::before { content: ""; position: absolute; inset: -8px; }   /* bigger touch target */
+
+.content { padding: 8px 10px 10px; }
+fieldset { border: 1px solid #000; margin: 0 0 8px; padding: 4px 7px 6px; }
+legend { font-weight: bold; padding: 0 4px; }
+.note { margin: 6px 0 0; font-size: 11px; min-height: 1.35em; }
+
+/* radio buttons and checkboxes, drawn the old way */
+.radios { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; }
+.radios.inline { display: flex; gap: 12px; margin-bottom: 6px; }
+.radio, .check {
+  display: inline-flex; align-items: center; gap: 5px; background: none; border: 0; padding: 2px 0;
+  font: 11px var(--font); color: #000; cursor: pointer; text-align: left; min-height: 20px;
+}
+.radio::before, .check::before {
+  content: ""; width: 10px; height: 10px; border: 1px solid #000; background: #fff; flex: none;
+}
+.radio::before { border-radius: 50%; }
+.radio[aria-checked="true"]::before { background: radial-gradient(circle, #000 0 2.5px, #fff 3px); }
+.check[aria-checked="true"]::before {
+  background: linear-gradient(45deg, transparent 45%, #000 45% 55%, transparent 55%),
+              linear-gradient(-45deg, transparent 45%, #000 45% 55%, transparent 55%), #fff;
+}
+.radio:focus-visible, .check:focus-visible, .btn:focus-visible, .segmented button:focus-visible, .swatch:focus-visible {
+  outline: 1px dotted #000; outline-offset: 2px;
+}
+
+/* push buttons: rounded, invert while pressed; the default button has the thick ring */
+.buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.btn {
+  font: bold 11px var(--font); color: #000; background: #fff; border: 1px solid #000; border-radius: 6px;
+  min-height: 22px; padding: 1px 9px; cursor: pointer;
+}
+.btn:active, .btn.pressed { background: #000; color: #fff; }
+.btn.default { box-shadow: 0 0 0 2px #fff, 0 0 0 3px #000; margin: 0 3px; }
+.btn:disabled { color: #999; border-color: #999; }
+
+/* slider: dithered track, square thumb */
+.slider { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 8px; margin-bottom: 8px; }
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; background: transparent; margin: 0; }
+input[type="range"]::-webkit-slider-runnable-track { height: 6px; border: 1px solid #000; background: var(--dither); }
+input[type="range"]::-moz-range-track { height: 6px; border: 1px solid #000; background: var(--dither); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 18px; margin-top: -7px; background: #fff; border: 1px solid #000; box-shadow: 1px 1px 0 #000; }
+input[type="range"]::-moz-range-thumb { width: 12px; height: 18px; background: #fff; border: 1px solid #000; border-radius: 0; box-shadow: 1px 1px 0 #000; }
+
+/* three colour wells (ground, life, touch); tapping one opens the colour grid below */
+.wells { display: flex; gap: 6px; }
+.well { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 2px 3px;
+        background: #fff; border: 1px solid #000; border-radius: 4px; font: 10px var(--font); color: #000; cursor: pointer; }
+.well i { display: block; width: 100%; height: 16px; border: 1px solid #000; box-sizing: border-box; }
+.well[aria-expanded="true"] { background: #000; color: #fff; }
+.well[aria-expanded="true"] i { border-color: #fff; }
+.picker { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; margin-top: 6px; padding: 5px; border: 1px solid #000; }
+.picker button { aspect-ratio: 1; padding: 0; border: 1px solid #000; cursor: pointer; min-width: 0; }
+.picker button[aria-selected="true"] { box-shadow: 0 0 0 1px #fff, 0 0 0 2px #000; }
+.sets { display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 8px; margin-top: 6px; }
+.sets select { font: 11px var(--font); color: #000; background: #fff; border: 1px solid #000; border-radius: 4px; padding: 2px 4px; min-height: 22px; box-shadow: 1px 1px 0 #000; }
+
+/* resting: after a while without touch the windows fade away (they come back on the next touch),
+   which also keeps static window pixels from burning into the screen */
+.win, .desktop { transition: opacity 1.5s ease; }
+body.resting .win, body.resting .desktop { opacity: 0; pointer-events: none; }
+.sleep { position: fixed; inset: 0; z-index: 20; background: #000; display: flex; align-items: flex-end; justify-content: flex-start; padding: 24px; }
+.sleep span { color: #333; font: 11px var(--font); }
+
+/* segmented control */
+.segmented { display: flex; border: 1px solid #000; border-radius: 6px; overflow: hidden; margin-bottom: 8px; }
+.segmented button { flex: 1; font: 12px var(--font); background: #fff; color: #000; border: 0; border-left: 1px solid #000; padding: 3px 4px; min-height: 22px; cursor: pointer; }
+.segmented button:first-child { border-left: 0; }
+.segmented button[aria-selected="true"] { background: #000; color: #fff; }
+.viewport { border: 1px solid #000; line-height: 0; background: #fff; }
+.viewport canvas { width: 100%; height: 150px; display: block; touch-action: none; cursor: grab; }
+.win .content { max-height: calc((100vh - 60px) / var(--ui)); overflow-y: auto; }
+
+/* wall label: title, then the artist smaller, then medium, text and the footnote */
+.label .content { padding: 10px 13px 12px; }
+.label .title { font: bold 15px/1.15 var(--font); margin: 0 0 3px; }
+.label .artist { font-size: 10px; margin: 0 0 8px; }
+.label .medium { margin: 0 0 8px; color: #333; font-size: 10px; }
+.label .text p { margin: 0 0 6px; }
+.label .credit { margin: 8px 0 0; font-size: 10px; color: #333; border-top: 1px solid #000; padding-top: 5px; }
+
+/* desktop icons for closed windows */
+.desktop { position: fixed; z-index: 2; right: 16px; top: 16px; display: flex; flex-direction: column; gap: 14px; align-items: center; transform: scale(var(--ui)); transform-origin: top right; }
+.icon { background: none; border: 0; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font: 11px var(--font); width: 76px; }
+/* a tiny window: striped title bar on top, white below */
+.icon i { display: block; width: 30px; height: 24px; border: 1px solid #000; box-shadow: 1px 1px 0 #000;
+          background: linear-gradient(#fff, #fff) 0 7px / 100% 100% no-repeat, linear-gradient(#000 1px, #fff 1px) 0 1px / 100% 2px; }
+.icon span { background: #fff; color: #000; padding: 0 3px; }
+.icon:active span { background: #000; color: #fff; }
+
+/* idle hint */
+.hint {
+  position: fixed; z-index: 1; left: 50%; bottom: 7vh; margin: 0; transform: translateX(-50%) scale(var(--ui)); transform-origin: bottom center;
+  opacity: 0; pointer-events: none; transition: opacity 1.2s ease;
+}
+.hint span { display: block; background: #fff; border: 1px solid #000; box-shadow: 2px 2px 0 #000; padding: 6px 14px; font: bold 14px var(--font); white-space: nowrap; }
+.hint.show { opacity: 1; animation: breathe 4s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: 0.55; } }
+@media (prefers-reduced-motion: reduce) { .hint.show { animation: none; } }
+[hidden] { display: none !important; }
+
+/* How tab: the shared rule as before/after panels */
+.segmented button { padding: 3px 2px; font-size: 10.5px; }
+
+/* printed take-home card: hidden on screen; when printing, only the card is shown.
+   Receipt printers (80 mm) by default; ?print=a6 for a postcard-sized card. */
+#print-card { display: none; }
+@media print {
+  @page { margin: 4mm; }
+  body > *:not(#print-card) { display: none !important; }
+  html, body { background: #fff !important; overflow: visible !important; height: auto; }
+  #print-card { display: block !important; width: 72mm; font: 10pt Geneva, Tahoma, Verdana, sans-serif; color: #000; }
+  #print-card img#print-piece { width: 100%; display: block; image-rendering: pixelated; }
+  #print-card .print-title { font: bold 14pt Geneva, Tahoma, Verdana, sans-serif; margin: 3mm 0 0; }
+  #print-card .print-name { font-size: 8pt; margin: 0 0 2mm; }
+  #print-card .print-caption { margin: 0 0 2mm; }
+  #print-card img#print-qr { width: 34mm; display: block; image-rendering: pixelated; }
+  #print-card .print-small { font-size: 7pt; margin: 1mm 0 0; }
+  body.print-a6 #print-card { width: 140mm; display: grid !important; grid-template-columns: 1fr 1fr; gap: 5mm; }
+}

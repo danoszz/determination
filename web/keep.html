@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What determines us? — your piece</title>
+<meta name="description" content="Drawn on the wall, still living: Conway's Game of Life, running on your own phone.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="What determines us?">
+<meta property="og:title" content="A piece taken home from What determines us?">
+<meta property="og:description" content="Drawn on the wall, still living: Conway's Game of Life, running on your own phone.">
+<meta property="og:url" content="%SITE%/keep.html">
+<meta property="og:image" content="%SITE%/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Soft white cells of Conway's Game of Life merging on black, with a small black-and-white window titled What determines us?">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="A piece taken home from What determines us?">
+<meta name="twitter:description" content="Drawn on the wall, still living: Conway's Game of Life, running on your own phone.">
+<meta name="twitter:image" content="%SITE%/og.png">
+<meta name="twitter:image:alt" content="Soft white cells of Conway's Game of Life merging on black, with a small black-and-white window titled What determines us?">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="keep.css">
+</head>
+<body>
+<main class="win" aria-labelledby="t">
+  <header class="titlebar"><h1 id="t"><span>Your piece</span></h1></header>
+  <div class="content" id="content">
+    <canvas id="piece" role="img" aria-label="Your piece from the wall, still living"></canvas>
+    <p class="title">What determines us?</p>
+    <p class="name">Daan van der Zwaag¹</p>
+    <p class="caption" id="caption"></p>
+    <p class="status" id="status" aria-live="polite"></p>
+    <div class="buttons">
+      <button type="button" class="btn" id="replay">Replay</button>
+      <button type="button" class="btn default" id="save-png">Save image</button>
+      <button type="button" class="btn" id="save-gif">Save GIF</button>
+      <button type="button" class="btn" id="save-video">Save video</button>
+      <a class="btn" id="open-full" href="index.html">Open the full piece</a>
+    </div>
+    <p class="note">Nothing was uploaded: your drawing travelled to your phone inside the link, and it runs here, in your browser.</p>
+    <p class="foot">¹ Developed with Gregory Schweickert for Applied Technopoetics, Cornell Tech, New York, May 2023.</p>
+  </div>
+</main>
+<script src="engine.js"></script>
+<script src="render.js"></script>
+<script src="export.js"></script>
+<script src="keep.js"></script>
+</body>
+</html>

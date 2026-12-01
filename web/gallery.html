@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>what determines us? — gallery</title>
+<meta name="description" content="A shared Game of Life on a large touchscreen: every touch is a birth, and everyone lives under the same rule.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="What determines us?">
+<meta property="og:title" content="What determines us? The wall">
+<meta property="og:description" content="A shared Game of Life on a large touchscreen: every touch is a birth, and everyone lives under the same rule.">
+<meta property="og:url" content="%SITE%/gallery.html">
+<meta property="og:image" content="%SITE%/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Soft white cells of Conway's Game of Life merging on black, with a small black-and-white window titled What determines us?">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="What determines us? The wall">
+<meta name="twitter:description" content="A shared Game of Life on a large touchscreen: every touch is a birth, and everyone lives under the same rule.">
+<meta name="twitter:image" content="%SITE%/og.png">
+<meta name="twitter:image:alt" content="Soft white cells of Conway's Game of Life merging on black, with a small black-and-white window titled What determines us?">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="gallery.css">
+</head>
+<body>
+<canvas id="world" aria-label="A shared Game of Life. Touch to draw living cells."></canvas>
+<p class="hint" id="hint"><span>touch the screen to give birth</span></p>
+<div class="sleep" id="sleep" hidden><span>What determines us? · closed for today</span></div>
+
+<!-- desktop icons: a closed window leaves an icon here -->
+<nav class="desktop" id="desktop" aria-label="Closed windows"></nav>
+
+<!-- Controls -->
+<section class="win" id="win-controls" data-title="Controls" data-pos="br" aria-labelledby="t-controls">
+  <header class="titlebar">
+    <button type="button" class="box close" aria-label="close Controls"></button>
+    <h2 id="t-controls"><span>Controls</span></h2>
+    <button type="button" class="box shade" aria-label="roll up Controls" aria-expanded="true"></button>
+  </header>
+  <div class="content">
+    <fieldset>
+      <legend>Everyone's rule</legend>
+      <div class="radios" id="rules" role="radiogroup" aria-label="Everyone's rule"></div>
+      <p class="note" id="rule-note"></p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Look</legend>
+      <label class="slider"><span>Melt</span><input type="range" id="melt" min="0" max="100" value="45"></label>
+      <div class="wells" role="group" aria-label="Three colours">
+        <button type="button" class="well" data-role="bg" aria-expanded="false"><i></i><span>Ground</span></button>
+        <button type="button" class="well" data-role="fg" aria-expanded="false"><i></i><span>Life</span></button>
+        <button type="button" class="well" data-role="accent" aria-expanded="false"><i></i><span>Touch</span></button>
+      </div>
+      <div class="picker" id="picker" hidden role="listbox" aria-label="Choose a colour"></div>
+      <label class="sets"><span>Sets</span><select id="sets" aria-label="Colour sets"></select></label>
+      <p class="note" id="palette-note"></p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Your touch</legend>
+      <div class="radios inline" role="radiogroup" aria-label="Brush">
+        <button type="button" class="radio brush" data-brush="1" role="radio" aria-checked="false">Fine</button>
+        <button type="button" class="radio brush" data-brush="2" role="radio" aria-checked="true">Medium</button>
+        <button type="button" class="radio brush" data-brush="4" role="radio" aria-checked="false">Wide</button>
+      </div>
+      <button type="button" class="check" id="mirror" role="checkbox" aria-checked="false">Mirror my drawing</button>
+      <button type="button" class="check" id="sound" role="checkbox" aria-checked="false">Sound</button>
+    </fieldset>
+
+    <div class="buttons">
+      <button type="button" class="btn default" id="take-home">Take it home</button>
+      <button type="button" class="btn" id="play">Pause</button>
+      <button type="button" class="btn" id="stranger">Add a stranger</button>
+      <button type="button" class="btn" id="clear">Clear</button>
+      <button type="button" class="btn" id="save">Save artwork</button>
+      <button type="button" class="btn" id="fullscreen">Fullscreen</button>
+    </div>
+  </div>
+</section>
+
+<!-- Take it home: a QR code carrying the cells around the visitor's last touch -->
+<section class="win home" id="win-home" data-title="Take it home" data-pos="c" data-transient="1" hidden aria-labelledby="t-home">
+  <header class="titlebar">
+    <button type="button" class="box close" aria-label="close Take it home"></button>
+    <h2 id="t-home"><span>Take it home</span></h2>
+    <button type="button" class="box shade" aria-label="roll up Take it home" aria-expanded="true"></button>
+  </header>
+  <div class="content">
+    <canvas id="qr" role="img" aria-label="QR code for your piece"></canvas>
+    <p class="note">Point your phone's camera at the code. Your piece, the part of the wall around your last touch, opens on your phone and keeps living there.</p>
+    <p class="note">Nothing is uploaded: the drawing travels inside the link.</p>
+    <p class="note warn" id="home-warn" hidden></p>
+    <div class="buttons" id="print-row" hidden><button type="button" class="btn" id="print-card-btn">Print a card</button></div>
+  </div>
+</section>
+
+<!-- printed take-home card (only visible when printing; see ?print=) -->
+<section id="print-card" aria-hidden="true">
+  <img id="print-piece" alt="">
+  <div class="print-text">
+    <p class="print-title">What determines us?</p>
+    <p class="print-name">Daan van der Zwaag</p>
+    <p class="print-caption" id="print-caption"></p>
+    <img id="print-qr" alt="">
+    <p class="print-small">Scan to keep it living on your phone.</p>
+  </div>
+</section>
+
+<!-- Wall label -->
+<section class="win label" id="win-about" data-title="About" data-pos="bl" aria-labelledby="t-about">
+  <header class="titlebar">
+    <button type="button" class="box close" aria-label="close About"></button>
+    <h2 id="t-about"><span>About</span></h2>
+    <button type="button" class="box shade" aria-label="roll up About" aria-expanded="true"></button>
+  </header>
+  <div class="content">
+    <p class="title">What determines us?</p>
+    <p class="artist">Daan van der Zwaag¹</p>
+    <p class="medium">2023–2026<br>Conway's Game of Life, touch, code (JavaScript, WebGL)<br>Interactive installation, dimensions variable</p>
+    <div class="text">
+      <p>In 1970 the mathematician John Horton Conway devised a game with no players. Cells on a grid are born, survive or die by counting their neighbours. Nothing else decides their fate.</p>
+      <p>This wall runs that game. Every touch is a birth. What happens next is not up to you: the cells you draw live, multiply or vanish under a rule that everyone shares. Your colour stays with your cells and passes to the cells they give birth to, fading over the generations.</p>
+      <p>Anyone can change the shared rule, and when it changes, every life on the wall changes with it. That is the piece's question in its simplest form: what determines us, the place we start or the rules we live under?</p>
+      <p>When no one is touching the wall, strangers arrive: patterns grown from random names, the way the web version grows a life from a visitor's computer.</p>
+      <p>The <em>Time</em> window stacks the recent past of the wall into a block you can turn with your finger; its <em>How</em> tab shows the rule at work. <em>Take it home</em> puts the part of the wall around your last touch on your phone, where it keeps living.</p>
+    </div>
+    <p class="credit">¹ Developed with Gregory Schweickert for Applied Technopoetics, Cornell Tech, New York, May 2023.</p>
+  </div>
+</section>
+
+<!-- Time: rotatable 3D space-time, long exposure, pulse -->
+<section class="win" id="win-time" data-title="Time" data-pos="tr" aria-labelledby="t-time">
+  <header class="titlebar">
+    <button type="button" class="box close" aria-label="close Time"></button>
+    <h2 id="t-time"><span>Time</span></h2>
+    <button type="button" class="box shade" aria-label="roll up Time" aria-expanded="true"></button>
+  </header>
+  <div class="content">
+    <div class="segmented" role="tablist" aria-label="View">
+      <button type="button" role="tab" data-view="3d" aria-selected="true">3D</button>
+      <button type="button" role="tab" data-view="exposure" aria-selected="false">Exposure</button>
+      <button type="button" role="tab" data-view="pulse" aria-selected="false">Pulse</button>
+      <button type="button" role="tab" data-view="day" aria-selected="false">Day</button>
+      <button type="button" role="tab" data-view="how" aria-selected="false">How</button>
+    </div>
+    <div class="viewport">
+      <canvas id="time-3d" aria-label="The last generations stacked in 3D. Drag to turn it."></canvas>
+      <canvas id="time-2d" hidden aria-label="Where life has been on the whole wall"></canvas>
+      <canvas id="rule-diagram" class="how" hidden role="img" aria-label="How the shared rule decides birth, survival and death"></canvas>
+    </div>
+    <p class="note how-text" id="rule-diagram-text" hidden></p>
+    <p class="note" id="time-note">The last 64 generations around the latest touch or stranger, oldest at the bottom. Drag to turn.</p>
+    <div class="buttons"><button type="button" class="btn" id="save-time">Save this view</button></div>
+  </div>
+</section>
+
+<script src="engine.js"></script>
+<script src="render.js"></script>
+<script src="qr.js"></script>
+<script src="time3d.js"></script>
+<script src="audio.js"></script>
+<script src="gallery.js"></script>
+</body>
+</html>

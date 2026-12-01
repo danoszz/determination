@@ -1,0 +1,23 @@
+:root { --font: "Chicago", "ChicagoFLF", Geneva, "Charcoal", Tahoma, Verdana, sans-serif; }
+html, body { margin: 0; background: #000; }
+body { font: 13px/1.4 var(--font); color: #000; -webkit-font-smoothing: none; padding: 16px; min-height: 100vh; box-sizing: border-box;
+       display: flex; justify-content: center; align-items: flex-start; }
+.win { width: 100%; max-width: 460px; background: #fff; border: 1px solid #000; box-shadow: 3px 3px 0 #000; margin-top: 4vh; }
+.titlebar { display: flex; align-items: center; height: 20px; padding: 0 6px; border-bottom: 1px solid #000;
+            background: linear-gradient(#000 1px, transparent 1px) 0 4px / 100% 2px repeat-y content-box; background-clip: content-box; }
+.titlebar h1 { flex: 1; margin: 0; text-align: center; font: bold 12px var(--font); line-height: 20px; }
+.titlebar h1 span { background: #fff; padding: 0 8px; }
+.content { padding: 12px; }
+canvas { display: block; width: 100%; aspect-ratio: 1; border: 1px solid #000; background: #fff; }
+.title { font: bold 16px var(--font); margin: 12px 0 0; }
+.name { font-size: 11px; margin: 2px 0 8px; }
+.caption { margin: 0 0 4px; }
+.status { margin: 0 0 12px; font-size: 12px; color: #333; min-height: 1.4em; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn { font: bold 13px var(--font); color: #000; background: #fff; border: 1px solid #000; border-radius: 6px; min-height: 34px; padding: 4px 14px; cursor: pointer; }
+.btn:active, .btn:disabled { background: #000; color: #fff; }
+.btn.default { box-shadow: 0 0 0 2px #fff, 0 0 0 3px #000; margin: 0 3px; }
+a.btn { display: inline-flex; align-items: center; text-decoration: none; }
+.note { font-size: 11px; color: #333; margin: 12px 0 0; }
+.foot { font-size: 10px; color: #555; margin: 12px 0 0; border-top: 1px solid #000; padding-top: 6px; }
+.error { padding: 12px; }
