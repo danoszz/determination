@@ -233,7 +233,9 @@ the About window in the corner. It works on Instagram, LinkedIn and Mastodon too
 DEPLOYING ON VERCEL (checklist)
 
 Live at https://determination-nine.vercel.app (Vercel project "determination").
-To publish changes, from the project folder: npx vercel deploy --prod
+The GitHub repository is connected: every push to main goes live by itself, and
+other branches get a preview address. Run the tests before pushing to main.
+To publish by hand, from the project folder: npx vercel deploy --prod
 
 1. Run the tests (sh tests/run.sh, plus selftest.html).
 2. New Vercel project from this repository; set Root Directory to "web" and leave
