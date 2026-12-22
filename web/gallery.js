@@ -389,6 +389,25 @@
     win.querySelector(".shade").setAttribute("aria-expanded", String(!collapsed));
     if (!collapsed && win.id === "win-time") timeDirty = true;
   }
+  // On a phone the windows can't sit side by side: they become title bars stacked at the bottom,
+  // and opening one rolls up the others.
+  const isCompact = () => innerWidth < 600 && !P.has("ui");
+  function stackCompact(open) {
+    let bottom = innerHeight - 12;
+    for (const win of wins) {
+      if (win.hidden || win.dataset.transient) continue;
+      setCollapsed(win, win !== open);
+      bottom -= win.offsetHeight * ui;
+      win.style.left = `${Math.max(0, (innerWidth - win.offsetWidth * ui) / 2)}px`;
+      win.style.top = `${Math.max(0, bottom)}px`;
+      bottom -= 10;
+    }
+  }
+  function toggleWin(win) {
+    const open = win.classList.contains("collapsed");
+    if (isCompact() && !win.dataset.transient) stackCompact(open ? win : null);
+    else setCollapsed(win, !open);
+  }
   function closeWin(win) {
     win.hidden = true;
     if (win.dataset.transient) return;   // no desktop icon for the take-home window
@@ -397,7 +416,7 @@
     icon.innerHTML = "<i></i><span></span>";
     icon.querySelector("span").textContent = win.dataset.title;
     icon.setAttribute("aria-label", `open ${win.dataset.title}`);
-    icon.addEventListener("click", () => { win.hidden = false; front(win); clampWin(win); icon.remove(); timeDirty = true; interacted(); });
+    icon.addEventListener("click", () => { win.hidden = false; front(win); clampWin(win); icon.remove(); if (isCompact()) stackCompact(win); timeDirty = true; interacted(); });
     $("desktop").append(icon);
   }
   for (const win of wins) {
@@ -407,7 +426,7 @@
     bar.addEventListener("pointerdown", (e) => {
       if (e.target.closest(".box")) return;
       const now = performance.now();
-      if (now - lastTap < 350) { setCollapsed(win, !win.classList.contains("collapsed")); lastTap = 0; return; }
+      if (now - lastTap < 350) { toggleWin(win); lastTap = 0; return; }
       lastTap = now;
       if (drag) return;   // a second finger on the same title bar is ignored
       capture(bar, e);
@@ -423,7 +442,7 @@
     const end = (e) => { if (drag && e.pointerId !== drag.id) return; drag = null; win.classList.remove("dragging"); };
     bar.addEventListener("pointerup", end);
     bar.addEventListener("pointercancel", end);
-    win.querySelector(".shade").addEventListener("click", () => setCollapsed(win, !win.classList.contains("collapsed")));
+    win.querySelector(".shade").addEventListener("click", () => toggleWin(win));
     win.querySelector(".close").addEventListener("click", () => closeWin(win));
   }
   // Default layout without overlaps: place every window in its corner; if any two visible windows
@@ -434,6 +453,13 @@
   };
   function layoutWindows() {
     $("desktop").textContent = "";
+    document.body.classList.toggle("compact", isCompact());
+    if (isCompact()) {
+      setUi(1);
+      for (const win of wins) placeDefault(win);
+      stackCompact(null);
+      return;
+    }
     for (let scale = uiWanted; ; scale = Math.round((scale - 0.05) * 100) / 100) {
       setUi(Math.max(0.65, scale));
       for (const win of wins) placeDefault(win);
@@ -625,6 +651,7 @@
     const win = $("win-home");
     win.hidden = false;
     QR.draw($("qr"), qr, 600);
+    $("home-link").href = url.toString();   // shown on phones only, which can't scan their own screen
     $("home-warn").hidden = !localHost;
     $("home-warn").textContent = localHost
       ? "This wall is running on this computer only, so a phone can't open the link yet. Put the web folder online and add ?share=https://your-address/ to the wall's address."

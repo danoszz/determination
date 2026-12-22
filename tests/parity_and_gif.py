@@ -27,7 +27,7 @@ def check(name, ok):
     failed += 0 if ok else 1
 
 
-IDS = ["DV239", "gs729", "12312", "stranger-00ff", "machine:Mozilla/5.0 (Macintosh) | en-US | Europe/Amsterdam", "  Ünïcødé ID  "]
+IDS = ["DV239", "ab123", "12312", "stranger-00ff", "machine:Mozilla/5.0 (Macintosh) | en-US | Europe/Amsterdam", "  Ünïcødé ID  "]
 JS = r"""
 const G = require(process.argv[1] + "/web/engine.js");
 const ids = JSON.parse(process.argv[2]);

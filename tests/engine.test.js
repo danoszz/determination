@@ -52,7 +52,7 @@ check("legacy 2023 IDs keep their rule", G.getRule("dv239") === 803 && G.getRule
 let even = true;
 for (let k = 0; k < 500; k++) even = even && G.getRule("stranger-" + k) % 2 === 0;
 check("hashed IDs only get even rules", even);
-const a = G.startFromId("gs729");
+const a = G.startFromId("ab123");
 let mirror = true;
 for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) mirror = mirror && a[r * N + c] === a[(N - 1 - r) * N + (N - 1 - c)];
 check("starting patch is symmetric about the tile centre", mirror);

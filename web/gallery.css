@@ -162,3 +162,12 @@ body.resting .win, body.resting .desktop { opacity: 0; pointer-events: none; }
   #print-card .print-small { font-size: 7pt; margin: 1mm 0 0; }
   body.print-a6 #print-card { width: 140mm; display: grid !important; grid-template-columns: 1fr 1fr; gap: 5mm; }
 }
+
+/* phones: windows stack as title bars at the bottom, with finger-sized bars */
+.compact-only { display: none; }
+.compact .compact-only { display: block; }
+.compact .compact-only a { color: #000; }
+.compact .win:not(.home), .compact #win-time { width: min(320px, calc(100vw - 24px)); }
+.compact .titlebar { height: 31px; }
+.compact .titlebar h2 { line-height: 31px; }
+.compact .win .content { max-height: calc(100vh - 170px); }

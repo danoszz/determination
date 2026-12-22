@@ -98,6 +98,8 @@ window up; the box on the left closes it to a desktop icon (tap to reopen).
                    link into the full piece. The cells travel inside the link
                    (#fragment, deflate-compressed); nothing is uploaded.
                    The QR encoder (qr.js) is written for this project.
+  On a phone       the windows become title bars stacked at the bottom; opening
+                   one rolls up the others.
   About            the wall label (title, artist, footnote credit). The Time
                    window's How tab has the animated diagram of the current rule:
                    birth, survival, dying alone and dying crowded.
