@@ -21,11 +21,19 @@ def vercel_pattern(source):
     return re.compile("^" + source.replace(".", r"\.").replace(r"(\.*)", "(.*)") + "$")
 
 
+REDIRECTS = {r["source"]: r["destination"] for r in CONFIG.get("redirects", [])}
 RULES = [(vercel_pattern(rule["source"]), rule["headers"]) for rule in CONFIG.get("headers", [])]
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
     def send_head(self):
+        path, _, query = self.path.partition("?")
+        if path in REDIRECTS:
+            self.send_response(308)
+            self.send_header("Location", REDIRECTS[path] + ("?" + query if query else ""))
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return None
         # write this server's own address into the share-card tags, as web/build.sh does on Vercel
         path = self.translate_path(self.path)
         if Path(path).is_dir() and self.path.split("?")[0].endswith("/"):

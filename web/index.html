@@ -2,224 +2,168 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Game of Life: what determines you?</title>
-<meta name="description" content="Your computer's own description decides where your life starts, or which of 512 laws it lives under. Conway's Game of Life in your browser; nothing leaves your device.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Determinations</title>
+<meta name="description" content="Conway's Game of Life as a wall you can touch: every touch is a birth, and every life follows the same rule.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="What determines us?">
-<meta property="og:title" content="What determines you? A Game of Life by Daan van der Zwaag">
-<meta property="og:description" content="Your computer's own description decides where your life starts, or which of 512 laws it lives under. Conway's Game of Life in your browser; nothing leaves your device.">
+<meta property="og:site_name" content="Determinations">
+<meta property="og:title" content="Determinations, a Game of Life by Daan van der Zwaag">
+<meta property="og:description" content="Conway's Game of Life as a wall you can touch: every touch is a birth, and every life follows the same rule.">
 <meta property="og:url" content="%SITE%/">
 <meta property="og:image" content="%SITE%/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Soft white cells of Conway's Game of Life merging on black, with a small black-and-white window titled What determines us?">
+<meta property="og:image:alt" content="Soft white cells of Conway's Game of Life merging on black, with a small black-and-white window titled Determinations">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="What determines you? A Game of Life by Daan van der Zwaag">
-<meta name="twitter:description" content="Your computer's own description decides where your life starts, or which of 512 laws it lives under. Conway's Game of Life in your browser; nothing leaves your device.">
+<meta name="twitter:title" content="Determinations, a Game of Life by Daan van der Zwaag">
+<meta name="twitter:description" content="Conway's Game of Life as a wall you can touch: every touch is a birth, and every life follows the same rule.">
 <meta name="twitter:image" content="%SITE%/og.png">
-<meta name="twitter:image:alt" content="Soft white cells of Conway's Game of Life merging on black, with a small black-and-white window titled What determines us?">
+<meta name="twitter:image:alt" content="Soft white cells of Conway's Game of Life merging on black, with a small black-and-white window titled Determinations">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="gallery.css">
 </head>
 <body>
-<main>
-  <p class="meta">
-    <span>TECH 5250 Applied Technopoetics</span><span>Cornell Tech (NYC)</span>
-    <span>Daan van der Zwaag<a href="#credit" class="fn-ref" aria-label="footnote 1">¹</a></span><span>2023, revisited 2026</span>
-  </p>
+<canvas id="world" aria-label="A shared Game of Life. Touch to draw living cells."></canvas>
+<p class="hint" id="hint"><span>touch the screen to give birth</span></p>
+<div class="sleep" id="sleep" hidden><span>Determinations · closed for today</span></div>
 
-  <h1>what determines you?<span>what does not?</span></h1>
-  <p class="lede">
-    Every website you open can read a description of your machine. Here that description becomes
-    where your life starts, while the laws stay the same for everyone: Conway's Game of Life.
-    The second tile turns it around: everyone starts from the same single cell, and your
-    machine picks which of 512 laws you live under. In the third, you choose where to start.
-  </p>
+<!-- desktop icons: a closed window leaves an icon here -->
+<nav class="desktop" id="desktop" aria-label="Closed windows"></nav>
 
-  <section class="who" aria-label="Whose life">
-    <button type="button" id="btn-me" aria-pressed="true">this machine</button>
-    <button type="button" id="btn-stranger" aria-pressed="false">a stranger</button>
-    <form id="id-form">
-      <input id="id-input" type="text" autocomplete="off" spellcheck="false"
-             placeholder="or any ID or name, e.g. a netID" aria-label="Any ID or name">
-      <button type="submit">show</button>
-    </form>
-    <button type="button" id="btn-link">copy link</button>
-    <span class="hint" id="link-status" role="status"></span>
-  </section>
-  <p class="who-label" id="who"></p>
+<!-- Controls -->
+<section class="win" id="win-controls" data-title="Controls" data-pos="br" aria-labelledby="t-controls">
+  <header class="titlebar">
+    <button type="button" class="box close" aria-label="close Controls"></button>
+    <h2 id="t-controls"><span>Controls</span></h2>
+    <button type="button" class="box shade" aria-label="roll up Controls" aria-expanded="true"></button>
+  </header>
+  <div class="content">
+    <fieldset>
+      <legend>Everyone's rule</legend>
+      <div class="radios" id="rules" role="radiogroup" aria-label="Everyone's rule"></div>
+      <p class="note" id="rule-note"></p>
+    </fieldset>
 
-  <section class="tiles" aria-label="Three lives">
-    <figure>
-      <canvas id="life" role="img" aria-label="Your own start under everyone's rule"></canvas>
-      <figcaption>
-        <div class="cap-title">your start, everyone's rule</div>
-        <div class="cap-sub" id="life-status"></div>
-        <details class="export" data-tile="life"><summary>export</summary></details>
-      </figcaption>
-    </figure>
-    <figure>
-      <canvas id="rule" role="img" aria-label="The shared single-cell start under your own rule"></canvas>
-      <figcaption>
-        <div class="cap-title">everyone's start, your rule</div>
-        <div class="cap-sub" id="rule-status"></div>
-        <details class="export" data-tile="rule"><summary>export</summary></details>
-      </figcaption>
-    </figure>
-    <figure>
-      <canvas id="draw" class="drawable" tabindex="0" role="img"
-              aria-label="Draw your own starting pattern. Arrow keys move a cursor, space draws, R and F turn and flip a stamp."></canvas>
-      <figcaption>
-        <div class="cap-title">a start you draw, everyone's rule</div>
-        <div class="cap-sub" id="draw-status">draw on the tile, then press run</div>
-        <div class="tile-actions">
-          <button type="button" id="draw-run">run</button>
-          <button type="button" id="draw-undo">undo</button>
-          <button type="button" id="draw-clear">clear</button>
-          <button type="button" id="draw-birth">edit your birth</button>
-        </div>
-        <details class="export" data-tile="draw"><summary>export</summary></details>
-      </figcaption>
-    </figure>
-  </section>
-  <p class="sr-only" id="announce" aria-live="polite"></p>
+    <fieldset>
+      <legend>Look</legend>
+      <label class="slider"><span>Melt</span><input type="range" id="melt" min="0" max="100" value="45"></label>
+      <div class="wells" role="group" aria-label="Three colours">
+        <button type="button" class="well" data-role="bg" aria-expanded="false"><i></i><span>Ground</span></button>
+        <button type="button" class="well" data-role="fg" aria-expanded="false"><i></i><span>Life</span></button>
+        <button type="button" class="well" data-role="accent" aria-expanded="false"><i></i><span>Touch</span></button>
+      </div>
+      <div class="picker" id="picker" hidden role="listbox" aria-label="Choose a colour"></div>
+      <label class="sets"><span>Sets</span><select id="sets" aria-label="Colour sets"></select></label>
+      <p class="note" id="palette-note"></p>
+    </fieldset>
 
-  <section class="timeline" aria-label="Time">
-    <button type="button" id="play" aria-label="pause">pause</button>
-    <button type="button" id="step-back" aria-label="one generation back">‹</button>
-    <button type="button" id="step-fwd" aria-label="one generation forward">›</button>
-    <div class="scrub">
-      <canvas id="spark" aria-hidden="true"></canvas>
-      <input id="scrub" type="range" min="0" max="149" value="0" step="1" aria-label="generation">
+    <fieldset>
+      <legend>Your touch</legend>
+      <div class="radios inline" role="radiogroup" aria-label="Brush">
+        <button type="button" class="radio brush" data-brush="1" role="radio" aria-checked="false">Fine</button>
+        <button type="button" class="radio brush" data-brush="2" role="radio" aria-checked="true">Medium</button>
+        <button type="button" class="radio brush" data-brush="4" role="radio" aria-checked="false">Wide</button>
+      </div>
+      <button type="button" class="check" id="mirror" role="checkbox" aria-checked="false">Mirror my drawing</button>
+      <button type="button" class="check" id="sound" role="checkbox" aria-checked="false">Sound</button>
+    </fieldset>
+
+    <div class="buttons">
+      <button type="button" class="btn default" id="take-home">Take it home</button>
+      <button type="button" class="btn" id="play">Pause</button>
+      <button type="button" class="btn" id="stranger">Add a stranger</button>
+      <button type="button" class="btn" id="clear">Clear</button>
+      <button type="button" class="btn" id="save">Save artwork</button>
+      <button type="button" class="btn" id="fullscreen">Fullscreen</button>
     </div>
-    <span class="gen" id="gen-label">generation 0</span>
-    <label class="inline">speed
-      <select id="speed"><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
-    </label>
-  </section>
-  <p class="keys">keys: space play/pause · ← → step · [ ] speed · home restart · on the drawing tile: arrows move, space draws, R/F turn and flip stamps, ⌘/Ctrl-Z undo</p>
+  </div>
+</section>
 
-  <section class="panels">
-    <fieldset class="panel" id="look-panel">
-      <legend>the look <span class="dim">only the look changes, not the life</span></legend>
-      <div class="row">
-        <label class="inline"><input type="checkbox" class="lock" data-lock="style" aria-label="keep the style when rolling the dice">style
-          <select id="style"><option value="crisp">crisp squares</option><option value="metaballs">metaballs (melt)</option><option value="rigid">rigid melt</option><option value="contours">contour lines</option></select>
-        </label>
-        <label class="inline"><input type="checkbox" class="lock" data-lock="palette" aria-label="keep the palette when rolling the dice">palette
-          <select id="palette"></select>
-        </label>
-      </div>
-      <div class="row slider">
-        <input type="checkbox" class="lock" data-lock="melt" aria-label="keep melt when rolling the dice">
-        <label for="melt">melt</label><input id="melt" type="range" min="0" max="100" value="0">
-      </div>
-      <div class="row slider">
-        <input type="checkbox" class="lock" data-lock="weight" aria-label="keep weight when rolling the dice">
-        <label for="weight">weight</label><input id="weight" type="range" min="0" max="100" value="0">
-        <span class="dim">fatter, more liquid; moves outlines outward</span>
-      </div>
-      <div class="row">
-        <label class="inline"><input type="checkbox" class="lock" data-lock="age" aria-label="keep colour by age when rolling the dice"><input type="checkbox" id="age"> colour by age</label>
-        <label class="inline"><input type="checkbox" class="lock" data-lock="trails" aria-label="keep trails when rolling the dice"><input type="checkbox" id="trails"> trails</label>
-        <label class="inline"><input type="checkbox" id="exposure"> long exposure</label>
-      </div>
-      <div class="row">
-        <button type="button" id="dice">roll the dice</button>
-        <label class="inline">preset <select id="preset"></select></label>
-        <button type="button" id="spacetime-toggle" aria-expanded="false">space-time view</button>
-      </div>
-      <p class="dim small">Tick the small square before a setting to keep it when you roll the dice.</p>
-    </fieldset>
+<!-- Take it home: a QR code carrying the cells around the visitor's last touch -->
+<section class="win home" id="win-home" data-title="Take it home" data-pos="c" data-transient="1" hidden aria-labelledby="t-home">
+  <header class="titlebar">
+    <button type="button" class="box close" aria-label="close Take it home"></button>
+    <h2 id="t-home"><span>Take it home</span></h2>
+    <button type="button" class="box shade" aria-label="roll up Take it home" aria-expanded="true"></button>
+  </header>
+  <div class="content">
+    <canvas id="qr" role="img" aria-label="QR code for your piece"></canvas>
+    <p class="note">Point your phone's camera at the code. Your piece, the part of the wall around your last touch, opens on your phone and keeps living there.</p>
+    <p class="note">Nothing is uploaded: the drawing travels inside the link.</p>
+    <p class="note compact-only"><a id="home-link" href="keep.html">Open your piece on this phone</a></p>
+    <p class="note warn" id="home-warn" hidden></p>
+    <div class="buttons" id="print-row" hidden><button type="button" class="btn" id="print-card-btn">Print a card</button></div>
+  </div>
+</section>
 
-    <fieldset class="panel" id="rule-panel">
-      <legend>everyone's rule <span class="dim">change it and every life changes</span></legend>
-      <div class="row">
-        <label class="inline">named rule <select id="rule-preset"></select></label>
-        <label class="inline">rule <input id="rule-text" type="text" value="B3/S23" spellcheck="false" aria-describedby="rule-help"></label>
-      </div>
-      <table class="rule-grid" aria-label="Rule as checkboxes">
-        <thead><tr><th scope="col"><span class="sr-only">neighbours</span></th></tr></thead>
-        <tbody><tr id="rule-born"><th scope="row">born with</th></tr><tr id="rule-survive"><th scope="row">survives with</th></tr></tbody>
-      </table>
-      <p class="rule-name" id="rule-help"></p>
-      <p class="warn" id="rule-warn" hidden></p>
-      <div class="row">
-        <label class="inline"><input type="checkbox" id="wrap"> wrap edges <span class="dim">(seamless; not the canonical life)</span></label>
-        <button type="button" id="rule-reset">back to Conway</button>
-      </div>
-    </fieldset>
+<!-- printed take-home card (only visible when printing; see ?print=) -->
+<section id="print-card" aria-hidden="true">
+  <img id="print-piece" alt="">
+  <div class="print-text">
+    <p class="print-title">Determinations</p>
+    <p class="print-name">Daan van der Zwaag</p>
+    <p class="print-caption" id="print-caption"></p>
+    <img id="print-qr" alt="">
+    <p class="print-small">Scan to keep it living on your phone.</p>
+  </div>
+</section>
 
-    <fieldset class="panel" id="draw-panel">
-      <legend>drawing tools</legend>
-      <div class="row" role="group" aria-label="Brush">
-        <span class="dim">brush</span>
-        <button type="button" class="brush" data-brush="1" aria-pressed="true">1</button>
-        <button type="button" class="brush" data-brush="3" aria-pressed="false">3</button>
-        <button type="button" class="brush" data-brush="5" aria-pressed="false">5</button>
-        <button type="button" class="brush" data-brush="spray" aria-pressed="false">spray</button>
-      </div>
-      <div class="row">
-        <label class="inline">symmetry <select id="symmetry"></select></label>
-      </div>
-      <div class="row">
-        <label class="inline">stamp <select id="stamp"><option value="">none: draw freely</option></select></label>
-        <button type="button" id="stamp-rotate">turn</button>
-        <button type="button" id="stamp-flip">flip</button>
-      </div>
-      <form class="row" id="text-form">
-        <input id="text-input" type="text" placeholder="letters as a seed" aria-label="Letters to use as a starting pattern">
-        <button type="submit">write</button>
-      </form>
-      <details class="paste">
-        <summary>paste a pattern (RLE or plaintext)</summary>
-        <textarea id="paste-text" rows="4" spellcheck="false" placeholder="#N Glider&#10;x = 3, y = 3&#10;bob$2bo$3o!"></textarea>
-        <button type="button" id="paste-use">use as stamp</button>
-        <span class="dim" id="paste-status"></span>
-      </details>
-    </fieldset>
-  </section>
-
-  <section class="spacetime" id="spacetime" hidden aria-label="Space-time view">
-    <div class="row">
-      <h2>space-time</h2>
-      <label class="inline">tile <select id="spacetime-tile"><option value="life">your start</option><option value="rule">your rule</option><option value="draw">your drawing</option></select></label>
-      <button type="button" id="spacetime-png">export PNG</button>
+<!-- Wall label -->
+<section class="win label" id="win-about" data-title="About" data-pos="bl" aria-labelledby="t-about">
+  <header class="titlebar">
+    <button type="button" class="box close" aria-label="close About"></button>
+    <h2 id="t-about"><span>About</span></h2>
+    <button type="button" class="box shade" aria-label="roll up About" aria-expanded="true"></button>
+  </header>
+  <div class="content">
+    <p class="title">Determinations</p>
+    <p class="artist">Daan van der Zwaag¹</p>
+    <p class="medium">2023–2026<br>Conway's Game of Life, touch, code (JavaScript, WebGL)<br>Interactive installation, dimensions variable</p>
+    <div class="text">
+      <p>In 1970 the mathematician John Horton Conway devised a game with no players. Cells on a grid are born, survive or die by counting their neighbours. Nothing else decides their fate.</p>
+      <p>This wall runs that game. Every touch is a birth. What happens next is not up to you: the cells you draw live, multiply or vanish under a rule that everyone shares. Your colour stays with your cells and passes to the cells they give birth to, fading over the generations.</p>
+      <p>Anyone can change the shared rule, and when it changes, every life on the wall changes with it. That is the piece's question in its simplest form: what determines us, the place we start or the rules we live under?</p>
+      <p>When no one is touching the wall, strangers arrive: patterns grown from random names.</p>
+      <p>The <em>Time</em> window stacks the recent past of the wall into a block you can turn with your finger; its <em>How</em> tab shows the rule at work. <em>Take it home</em> puts the part of the wall around your last touch on your phone, where it keeps living.</p>
     </div>
-    <p class="dim small">Every generation stacked on the one before, oldest at the bottom.</p>
-    <canvas id="spacetime-canvas" width="1100" height="760" role="img" aria-label="Generations stacked in layers"></canvas>
-  </section>
+    <p class="credit">¹ Developed with Gregory Schweickert for Applied Technopoetics, Cornell Tech, New York, May 2023.<span class="source"> <a href="https://github.com/danoszz/determinations" target="_blank" rel="noopener">Source code</a></span></p>
+  </div>
+</section>
 
-  <section id="signals-section">
-    <h2>what your browser told this page</h2>
-    <p class="note" id="disclosure"></p>
-    <p class="note" id="noise"></p>
-    <p class="note" id="twins"></p>
-    <table class="signals"><tbody id="signals"></tbody></table>
-    <h3>the lives you'd have had</h3>
-    <p class="note">The same machine, with one detail left out. Change any single value and the whole start changes, because the values are hashed together.</p>
-    <div class="certificate" id="certificate"></div>
-  </section>
-
-  <footer>
-    Same simulation as the desktop installation (cell.py), so an ID gives the same pattern in both.
-    Rules: Conway's Game of Life (1970); totalistic rules after Wolfram; named Life-like rules from the LifeWiki.
-    Stamps: glider, LWSS, R-pentomino, acorn, diehard, pulsar, Gosper glider gun.
-    <br><a href="gallery.html" class="quiet-link">Gallery version: one shared wall for a large touchscreen</a>.
-    <a href="https://github.com/danoszz/determination" class="quiet-link">Source code on GitHub</a>.
-    <p class="credit" id="credit">¹ Developed with Gregory Schweickert for Applied Technopoetics, Cornell Tech, New York, May 2023.</p>
-  </footer>
-</main>
+<!-- Time: rotatable 3D space-time, long exposure, pulse -->
+<section class="win" id="win-time" data-title="Time" data-pos="tr" aria-labelledby="t-time">
+  <header class="titlebar">
+    <button type="button" class="box close" aria-label="close Time"></button>
+    <h2 id="t-time"><span>Time</span></h2>
+    <button type="button" class="box shade" aria-label="roll up Time" aria-expanded="true"></button>
+  </header>
+  <div class="content">
+    <div class="segmented" role="tablist" aria-label="View">
+      <button type="button" role="tab" data-view="3d" aria-selected="true">3D</button>
+      <button type="button" role="tab" data-view="exposure" aria-selected="false">Exposure</button>
+      <button type="button" role="tab" data-view="pulse" aria-selected="false">Pulse</button>
+      <button type="button" role="tab" data-view="day" aria-selected="false">Day</button>
+      <button type="button" role="tab" data-view="how" aria-selected="false">How</button>
+    </div>
+    <div class="viewport">
+      <canvas id="time-3d" aria-label="The last generations stacked in 3D. Drag to turn it."></canvas>
+      <canvas id="time-2d" hidden aria-label="Where life has been on the whole wall"></canvas>
+      <canvas id="rule-diagram" class="how" hidden role="img" aria-label="How the shared rule decides birth, survival and death"></canvas>
+    </div>
+    <p class="note how-text" id="rule-diagram-text" hidden></p>
+    <p class="note" id="time-note">The last 64 generations around the latest touch or stranger, oldest at the bottom. Drag to turn.</p>
+    <div class="buttons"><button type="button" class="btn" id="save-time">Save this view</button></div>
+  </div>
+</section>
 
 <script src="engine.js"></script>
 <script src="render.js"></script>
-<script src="export.js"></script>
-<script src="editor.js"></script>
-<script src="signals.js"></script>
-<script src="app.js"></script>
+<script src="qr.js"></script>
+<script src="time3d.js"></script>
+<script src="audio.js"></script>
+<script src="gallery.js"></script>
 </body>
 </html>

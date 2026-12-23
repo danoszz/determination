@@ -21,7 +21,7 @@
     let rle = p.get("d");
     if (!rle && p.get("z")) { try { rle = await inflate(p.get("z")); } catch (e) { rle = null; } }
     if (p.get("v") !== "1" || !rle) {
-      $("content").innerHTML = '<p class="error">This link is incomplete. Scan the code on the wall again, or <a href="gallery.html">open the wall</a>.</p>';
+      $("content").innerHTML = '<p class="error">This link is incomplete. Scan the code on the wall again, or <a href="./">open the wall</a>.</p>';
       return;
     }
     const start = G.decodeRLE(rle, N);
@@ -63,7 +63,7 @@
     requestAnimationFrame(frame);
     $("replay").addEventListener("click", () => { t0 = performance.now(); requestAnimationFrame(frame); });
 
-    const name = (ext) => `what-determines-us_${tm ? p.get("t") : "piece"}.${ext}`;
+    const name = (ext) => `determinations_${tm ? p.get("t") : "piece"}.${ext}`;
     const busy = async (btn, fn) => { btn.disabled = true; await new Promise((r) => setTimeout(r, 30)); try { await fn(); } finally { btn.disabled = false; } };
     const shown = () => frames[Math.min(last, Math.floor((performance.now() - t0) / MS))];
     $("save-png").addEventListener("click", (e) => busy(e.currentTarget, () => X.png(reduceMotion ? frames[last] : shown(), N, look, 34, name("png"))));
@@ -71,14 +71,8 @@
     $("save-gif").addEventListener("click", (e) => busy(e.currentTarget, () => X.gif(lifeFrames(), N, look, name("gif"), MS, 4, 2)));
     $("save-video").addEventListener("click", (e) => busy(e.currentTarget, () => new Promise((ok) => X.video(lifeFrames(), N, look, name("webm"), MS, ok))));
 
-    // the full piece, with this drawing in the drawing tile (and its own seed in the other two)
-    const digest = G.idDigest("drawing:" + rle);
-    const full = new URLSearchParams({ v: "1", h: G.toHex(digest), own: String(G.ruleFromDigest(digest)), rule: G.ruleString(rule).replace("/", ""),
-                                       st: look.style, melt: look.melt.toFixed(2), w: "0.00", pal: look.palette, d: rle, run: "1", g: "0" });
-    if (look.colors) full.set("c", R.encodeColors(look.colors));
     // the page itself takes on the piece's ground colour around the window
     document.body.style.background = `rgb(${R.paletteOf(look).bg.join(",")})`;
-    $("open-full").href = "index.html#" + full.toString();
   }
   start();
 })();

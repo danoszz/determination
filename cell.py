@@ -118,7 +118,7 @@ class App(tk.Tk):
 
         self.legacyRules = loadLegacyRules()
 
-        self.title("Game of Life: what determines us?")
+        self.title("Determinations")
         self.caSize = 71
         self.numberOfCaX = 8
         self.numberOfCaY = 4

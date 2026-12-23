@@ -6,6 +6,7 @@
   "outputDirectory": "dist",
   "cleanUrls": false,
   "trailingSlash": false,
+  "redirects": [{ "source": "/gallery.html", "destination": "/", "permanent": true }],
   "headers": [
     {
       "source": "/(.*)",

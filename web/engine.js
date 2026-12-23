@@ -1,4 +1,4 @@
-// Game of Life: what determines us? — the simulation, shared by the web page and the tests.
+// Determinations: the Game of Life simulation, shared by the wall, the take-home page and the tests.
 // Mirrors cell.py exactly: same hash, same starting patch, same rules, same frame counts,
 // so an ID gives the same pattern in the desktop app and in the browser.
 (function (root) {

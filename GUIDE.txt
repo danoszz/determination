@@ -1,7 +1,7 @@
-Game of Life: what determines us?
+Determinations, a Game of Life
 TECH 5250 Applied Technopoetics, Cornell Tech, 2023 (revisited 2026)
 
-Two versions share one simulation, so an ID gives the same pattern in both.
+The desktop version (2023) and the wall (2026) share one simulation.
 
 
 DESKTOP INSTALLATION (cell.py)
@@ -23,60 +23,22 @@ When all 32 tiles are used, the oldest is replaced. CLEAR empties the grid.
 The window scales to fit the screen.
 
 
-WEB VERSION (web/)
+THE WEBSITE (web/)
 
-A visitor's browser and machine data (user agent, languages, time zone, screen,
-processor threads, graphics card, how the browser draws text, ...) are joined
-and hashed; that hash plays the role of the ID. All of it runs in the browser:
-nothing is sent or stored, and the page loads no outside fonts, scripts or
-libraries (the GIF encoder and SVG outline tracing are written by hand).
-Visitors can also try a random stranger or type any ID or name (e.g. a netID).
+The landing page (index.html) is the wall described below. keep.html is the
+take-home page its QR codes open, and projection.html an optional second screen.
+The earlier web page, which grew a life from a visitor's machine data and had a
+drawing editor for designers, was removed on 23 December 2026; it is in the git
+history (commit 5b00255). Old links to /gallery.html lead to the landing page.
 
-Three tiles: your start under everyone's rule; everyone's start under your rule
-(the 2023 version); a start you draw under everyone's rule.
+Nothing is sent anywhere: no trackers, outside fonts, scripts or libraries.
 
-  the look        crisp / metaballs (melt) / rigid melt / contour lines; melt
-                  and weight sliders; palettes; colour by age; trails; long
-                  exposure; dice (tick a setting's square to keep it); presets;
-                  space-time view (generations stacked in 2.5D). Only the look
-                  changes, never the life.
-  everyone's rule the "rule council": B/S checkboxes, a rule string or a named
-                  Life-like rule (HighLife, Seeds, Day & Night, ...). Changing it
-                  changes every life at once. Wrap edges makes tiles seamless
-                  (not the canonical life). Rules with B0 get a flashing warning.
-  drawing tools   brush 1/3/5, spray, mirror / 4-fold / 8-fold symmetry, stamps
-                  (glider, LWSS, R-pentomino, acorn, diehard, pulsar, Gosper gun)
-                  with turn/flip, paste your own RLE or plaintext pattern,
-                  letters as a seed, undo, "edit your birth" (loads your own
-                  starting patch), keyboard drawing.
-  time            play/pause, step, scrub with a population graph, speed.
-  export          per tile: PNG (screen, A4 300 dpi, poster), SVG (squares,
-                  melted outline or contours), identity mark, knit chart,
-                  seamless 3x3 repeat (wrapping tiles), GIF, GIF loop, video.
-  share           "copy link" puts the seed hash, rule, look and drawing in the
-                  #fragment, which browsers never send to the server.
-  fingerprint     disclosure, noise detection (Safari 26 / Firefox / Brave
-                  blur canvas readouts), twins, and "the lives you'd have had"
-                  (the same machine with one detail left out).
+Preview locally: .venv/bin/python tools/serve.py, then open http://127.0.0.1:8023
 
-Keys: space play/pause, left/right step, [ ] speed, Home restart. On the drawing
-tile: arrows move a cursor, space draws or stamps, R/F turn/flip, Cmd/Ctrl-Z undo.
-
-Files: engine.js (simulation; must match cell.py), render.js (styles, outline
-tracing, space-time), export.js, editor.js, signals.js, app.js, style.css.
-
-Preview locally:
-  .venv/bin/python -m http.server 8023 --directory web
-  then open http://127.0.0.1:8023
-To put it online, upload the files in web/ to any static host. Keep it free of
-analytics and CDN-loaded libraries: under EDPB guidance (2/2023, para 44 and 53)
-reading these signals stays outside ePrivacy Art. 5(3) only while nothing derived
-from them leaves the device. Not legal advice.
-
-Research behind these features: reports/Cellular automata design tool ideas.md
+Background research: reports/Cellular automata design tool ideas.md
 
 
-GALLERY INSTALLATION (web/gallery.html + gallery.js + gallery.css)
+THE WALL (web/index.html + gallery.js + gallery.css)
 
 A fullscreen version for a large touchscreen. One shared world fills the screen
 (edges wrap) and runs continuously. Every touch is a birth; several people can
@@ -95,7 +57,7 @@ window up; the box on the left closes it to a desktop icon (tap to reopen).
   Take it home     a QR code for the 71 x 71 cells around the visitor's last
                    touch. The phone opens keep.html, which keeps the piece
                    living and offers image, GIF and video downloads, plus a
-                   link into the full piece. The cells travel inside the link
+                   link to the wall. The cells travel inside the link
                    (#fragment, deflate-compressed); nothing is uploaded.
                    The QR encoder (qr.js) is written for this project.
   On a phone       the windows become title bars stacked at the bottom; opening
@@ -124,7 +86,8 @@ Gallery behaviour: after 15 s without touch a hint appears; after 45 s
 "strangers" (seeds grown from random names) are added every 5 s, and also
 whenever the wall is nearly empty; after 90 s the windows fade away (the next
 touch brings them back); after 3 minutes the rule, colours and window positions
-reset. The mouse cursor is hidden. To protect the screen from burn-in, windows
+reset. In fullscreen the mouse cursor is hidden, and so is the About window's
+source code link, so visitors stay on the wall. To protect the screen from burn-in, windows
 drift a few pixels every 4 minutes and fade out when nobody is there.
 Self-healing: the page reloads after repeated errors or a lost graphics
 context, and every 6 hours (only while nobody is touching it). If frames run
@@ -156,10 +119,10 @@ Staff keys (with a keyboard): F fullscreen, H hide/show windows, space pause,
 S save artwork, R reset.
 
 Running it in a gallery (Chrome or Edge in kiosk mode, on the gallery computer):
-  serve the web/ folder (any static server, or the http.server line above), then
+  serve the web/ folder (any static server, or tools/serve.py), then
   macOS:   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --kiosk \
-             --overscroll-history-navigation=0 "http://localhost:8023/gallery.html"
-  Windows: chrome.exe --kiosk --overscroll-history-navigation=0 http://localhost:8023/gallery.html
+             --overscroll-history-navigation=0 "http://localhost:8023/"
+  Windows: chrome.exe --kiosk --overscroll-history-navigation=0 http://localhost:8023/
 Turn off "Ask where to save each file" in the browser settings so "save
 artwork" goes straight to the Downloads folder. The page needs WebGL2 for the
 melt and the 3D view (any recent Chrome, Edge, Firefox or Safari); without it,
@@ -225,14 +188,14 @@ of the wall with the About window. Icons: web/favicon.ico, web/icon.svg and
 web/apple-touch-icon.png, a glider drawn with the wall's melting cells.
 
 X does not play videos inside link cards, so post the video itself and put the
-link in the text: media/what-determines-us-x.mp4 is 19.5 s of the real wall
+link in the text: media/determinations-x.mp4 is 19.5 s of the real wall
 (1080x1080, H.264, no sound, about 5.6 MB), with five strokes drawn by script and
 the About window in the corner. It works on Instagram, LinkedIn and Mastodon too.
 
 
 DEPLOYING ON VERCEL (checklist)
 
-Live at https://determination-nine.vercel.app (Vercel project "determination").
+Live at https://determinations.vercel.app (Vercel project "determinations").
 The GitHub repository is connected: every push to main goes live by itself, and
 other branches get a preview address. Run the tests before pushing to main.
 To publish by hand, from the project folder: npx vercel deploy --prod
@@ -254,7 +217,7 @@ To publish by hand, from the project folder: npx vercel deploy --prod
    The build leaves out selftest.html/js and build.sh itself.
 3. Do not add Vercel Analytics, Speed Insights or any third-party script: they
    would break the policy above and the privacy promise on the page (EDPB 2/2023).
-4. Run the wall from the deployed address (https://<address>/gallery.html) and
+4. Run the wall from the deployed address (https://<address>/) and
    the take-home QR codes point there by themselves. Only if the wall runs from
    somewhere else, add ?share=https://<address>/ to its URL.
    Check the share card with X's or LinkedIn's post preview after deploying.

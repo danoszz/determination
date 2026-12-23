@@ -20,7 +20,7 @@
   let last = { generation: 0, birthsToday: 0, rule: "" }, lastMessage = 0, dirty = false;
 
   if ("BroadcastChannel" in window) {
-    new BroadcastChannel("what-determines-us").onmessage = (e) => {
+    new BroadcastChannel("determinations").onmessage = (e) => {
       const m = e.data;
       if (!m || m.type !== "generation") return;
       if (m.w !== size[0] || m.h !== size[1]) { layers.length = 0; size = [m.w, m.h]; }   // the wall was resized

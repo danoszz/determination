@@ -1,4 +1,4 @@
-// what determines us? — fullscreen gallery installation for a large touchscreen.
+// Determinations: fullscreen gallery installation for a large touchscreen.
 // One continuous world (edges wrap) running a shared Life-like rule. Every touch is a birth;
 // the toucher's colour ("lineage") passes to the cells their cells give birth to, fading.
 // Nothing is fingerprinted or stored, and nothing is sent anywhere.
@@ -7,8 +7,8 @@
 //   ?cell=12     cell size in CSS px            ?ui=2        window scale (default: from screen width)
 //   ?ms=110      milliseconds per generation    ?idle=45     seconds without touch before strangers arrive
 //   ?reset=180   seconds without touch before settings and windows reset
-//   ?rule=B3/S23 starting rule                  ?palette=night   ?melt=0.45   ?cursor=1 (show the mouse cursor)
-//   ?share=https://example.org/what-determines-us/   public address of this web folder, used for the
+//   ?rule=B3/S23 starting rule                  ?palette=night   ?melt=0.45   ?cursor=1 (keep the mouse cursor in fullscreen)
+//   ?share=https://example.org/determinations/   public address of this web folder, used for the
 //                take-home QR code (defaults to wherever this page is served from)
 //   ?colors=0b0221-ff2bd6-00f0ff   ground, life and touch colours (overrides ?palette)
 //   ?rest=90     seconds without touch before the windows fade away (they return on the next touch)
@@ -707,13 +707,13 @@
   }
   function saveArtwork() {
     render(1);  // draw the current generation, then read the canvas back in the same task
-    world.toBlob((b) => b && download(b, `what-determines-us_${stamp()}_g${generation}.png`), "image/png");
+    world.toBlob((b) => b && download(b, `determinations_${stamp()}_g${generation}.png`), "image/png");
   }
   function saveTimeView() {
     if (view === "day") { saveDayPoster(); return; }
     drawTime(true);
     const c = view === "3d" ? $("time-3d") : view === "how" ? $("rule-diagram") : $("time-2d");
-    c.toBlob((b) => b && download(b, `what-determines-us_${view}_${stamp()}.png`), "image/png");
+    c.toBlob((b) => b && download(b, `determinations_${view}_${stamp()}.png`), "image/png");
   }
 
   // ---------------- Time window: rotatable 3D space-time, exposure, pulse, day ----------------
@@ -892,17 +892,17 @@
     const dateText = when.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
     ctx.fillStyle = `rgb(${fg.join(",")})`;
     ctx.font = "bold 40px Geneva, Tahoma, Verdana, sans-serif";
-    ctx.fillText("What determines us?", 48, H * cell + 62);
+    ctx.fillText("Determinations", 48, H * cell + 62);
     ctx.font = "26px Geneva, Tahoma, Verdana, sans-serif";
     ctx.fillText(`${dateText} · ${birthsToday.toLocaleString("en-US")} births by hand · ${dayGenerations.toLocaleString("en-US")} generations · ${G.ruleName(state.rule) || G.ruleString(state.rule)}`, 48, H * cell + 100);
     ctx.textAlign = "right";
     ctx.fillText("Daan van der Zwaag", c.width - 48, H * cell + 62);
-    c.toBlob((b) => b && download(b, `what-determines-us_day_${dayDate || localDate()}.png`), "image/png");
+    c.toBlob((b) => b && download(b, `determinations_day_${dayDate || localDate()}.png`), "image/png");
   }
 
   // ---------------- projector: send each generation to projection.html (same computer) ----------------
   // BroadcastChannel only reaches other windows of this browser on this computer; nothing leaves it.
-  const channel = "BroadcastChannel" in window ? new BroadcastChannel("what-determines-us") : null;
+  const channel = "BroadcastChannel" in window ? new BroadcastChannel("determinations") : null;
   function broadcast() {
     if (!channel) return;
     const f = Math.max(1, Math.ceil(W / 160)), pw = Math.ceil(W / f), ph = Math.ceil(H / f);

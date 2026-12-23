@@ -11,7 +11,8 @@ body {
   font: 12px/1.35 var(--font); color: #000; -webkit-font-smoothing: none; font-smooth: never;
 }
 #world { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; touch-action: none; cursor: crosshair; }
-body.hide-cursor, body.hide-cursor * { cursor: none !important; }
+/* only a fullscreen wall (kiosk) hides the mouse cursor; in a browser tab visitors need it */
+@media (display-mode: fullscreen) { body.hide-cursor, body.hide-cursor * { cursor: none !important; } }
 
 /* ---- windows ---- */
 .win {
@@ -121,6 +122,9 @@ body.resting .win, body.resting .desktop { opacity: 0; pointer-events: none; }
 .label .artist { font-size: 10px; margin: 0 0 8px; }
 .label .medium { margin: 0 0 8px; color: #333; font-size: 10px; }
 .label .text p { margin: 0 0 6px; }
+.label .credit a { color: inherit; }
+/* a link would lead visitors away from an installed wall */
+@media (display-mode: fullscreen) { .label .credit .source { display: none; } }
 .label .credit { margin: 8px 0 0; font-size: 10px; color: #333; border-top: 1px solid #000; padding-top: 5px; }
 
 /* desktop icons for closed windows */
